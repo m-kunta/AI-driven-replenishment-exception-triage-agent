@@ -1,5 +1,8 @@
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -14,6 +17,26 @@ def test_live_smoke_refuses_before_loading_config(monkeypatch: pytest.MonkeyPatc
         smoke.main([])
 
     assert raised.value.code == 2
+
+
+def test_direct_script_refuses_without_import_error(tmp_path: Path) -> None:
+    environment = os.environ.copy()
+    environment.pop("LIVE_EVAL_ENABLED", None)
+    environment.pop("PYTHONPATH", None)
+    script = Path(__file__).parents[1] / "scripts/run_live_eval_smoke.py"
+
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2
+    assert "refusing live evaluation; set LIVE_EVAL_ENABLED=1" in result.stderr
+    assert "ModuleNotFoundError" not in result.stderr
 
 
 def test_live_smoke_script_is_not_a_manifest_target() -> None:
