@@ -16,6 +16,20 @@ def test_live_smoke_refuses_before_loading_config(monkeypatch: pytest.MonkeyPatc
     assert raised.value.code == 2
 
 
+def test_live_smoke_script_is_not_a_manifest_target() -> None:
+    manifest = Path("goldens/replenishment_triage/manifest.yaml").read_text()
+
+    assert "run_live_eval_smoke" not in manifest
+    assert "LIVE_EVAL_ENABLED" not in manifest
+
+
+def test_readme_documents_the_optional_live_smoke_command() -> None:
+    readme = Path("README.md").read_text()
+
+    assert "LIVE_EVAL_ENABLED=1" in readme
+    assert ".venv/bin/python scripts/run_live_eval_smoke.py" in readme
+
+
 def test_profile_is_fixed_and_covers_each_required_category() -> None:
     cases = smoke.load_smoke_cases(Path.cwd())
 

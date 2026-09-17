@@ -456,6 +456,18 @@ python scripts/run_triage.py --sample
 python scripts/run_triage.py --help
 ```
 
+### Run the optional live-provider Glassbox smoke
+
+```bash
+# Uses the configured AGENT_PROVIDER / AGENT_MODEL and its existing credential.
+# This invokes five real model calls, is not part of CI, and reports unavailable
+# billed cost as null because providers expose token counts but not billed cost.
+LIVE_EVAL_ENABLED=1 .venv/bin/python scripts/run_live_eval_smoke.py
+```
+
+A nonzero exit means one or more live cases errored or failed a structural
+assertion; it does not change deterministic suite gates.
+
 ### Run the Web UI (Phase 11)
 
 Start both the backend and frontend from the project root with a single command:
