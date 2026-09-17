@@ -458,6 +458,9 @@ python scripts/run_triage.py --help
 
 ### Run the optional live-provider Glassbox smoke
 
+Run this command from the repository root after configuring the provider
+credential:
+
 ```bash
 # Uses the configured AGENT_PROVIDER / AGENT_MODEL and its existing credential.
 # This invokes five real model calls, is not part of CI, and reports unavailable

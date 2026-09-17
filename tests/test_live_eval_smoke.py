@@ -39,6 +39,35 @@ def test_direct_script_refuses_without_import_error(tmp_path: Path) -> None:
     assert "ModuleNotFoundError" not in result.stderr
 
 
+def test_enabled_main_resolves_config_and_cases_from_project_root(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("LIVE_EVAL_ENABLED", "1")
+    config_paths: list[Path] = []
+    case_roots: list[Path] = []
+
+    def fake_load_config(path: str | Path) -> object:
+        config_paths.append(Path(path))
+        return object()
+
+    def fake_load_smoke_cases(root: Path) -> tuple[smoke.GoldenCase, ...]:
+        case_roots.append(root)
+        return ()
+
+    monkeypatch.setattr(smoke, "load_config", fake_load_config)
+    monkeypatch.setattr(smoke, "validate_required_env_vars", lambda _: None)
+    monkeypatch.setattr(smoke, "load_smoke_cases", fake_load_smoke_cases)
+    monkeypatch.setattr(smoke, "run_smoke", lambda cases, config: {
+        "cases": [], "metrics": {"total_cost_usd": None, "cost_per_decision": None}
+    })
+
+    assert smoke.main([]) == 0
+    capsys.readouterr()
+    assert config_paths == [smoke.PROJECT_ROOT / "config/config.yaml"]
+    assert case_roots == [smoke.PROJECT_ROOT]
+
+
 def test_live_smoke_script_is_not_a_manifest_target() -> None:
     manifest = Path("goldens/replenishment_triage/manifest.yaml").read_text()
 

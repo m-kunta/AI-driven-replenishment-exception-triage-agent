@@ -9,9 +9,9 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-if str(REPOSITORY_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPOSITORY_ROOT))
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import yaml
 import glassbox as gb
@@ -99,13 +99,13 @@ def run_smoke(cases: tuple[GoldenCase, ...], *, config: AppConfig) -> dict[str, 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the live-provider evaluation smoke profile")
-    parser.add_argument("--config", default="config/config.yaml", help="Agent configuration path")
+    parser.add_argument("--config", default=str(PROJECT_ROOT / "config/config.yaml"), help="Agent configuration path")
     arguments = parser.parse_args(argv)
     if os.environ.get("LIVE_EVAL_ENABLED") != "1":
         parser.error("refusing live evaluation; set LIVE_EVAL_ENABLED=1")
     config = load_config(arguments.config)
     validate_required_env_vars(config)
-    report = run_smoke(load_smoke_cases(Path.cwd()), config=config)
+    report = run_smoke(load_smoke_cases(PROJECT_ROOT), config=config)
     print(canonical_json(report))
     return int(any(
         item["error"] is not None
