@@ -4,8 +4,8 @@ import argparse
 import json
 import os
 import tempfile
-import time
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 import yaml
 import glassbox as gb
@@ -31,16 +31,16 @@ def load_smoke_cases(root: Path) -> tuple[GoldenCase, ...]:
 def canonical_json(report: dict[str, object]) -> str:
     return json.dumps(report, sort_keys=True, separators=(",", ":"))
 
-def run_live_case(case: GoldenCase, config: AppConfig) -> DecisionResult:
+def run_live_case(case: GoldenCase, *, config: AppConfig) -> DecisionResult:
     exception = EnrichedExceptionSchema.model_validate(case.input)
     agent = TriageAgent(config)
     with tempfile.TemporaryDirectory() as directory:
         database = Database.open(Path(directory) / "live-evaluation.sqlite3")
+        collector = Collector(Repository(database))
         try:
-            gb.init(agent="replenishment-triage", version="live-evaluation", collector=Collector(Repository(database)))
-            started = time.perf_counter()
-            result = agent.run([exception])
-            latency_ms = (time.perf_counter() - started) * 1_000
+            gb.init(agent="replenishment-triage", version="live-evaluation", collector=collector)
+            started_at = perf_counter()
+            run_result = agent.run([exception])
             if not gb.flush(timeout=30.0):
                 raise RuntimeError("Glassbox collector did not flush within 30 seconds")
             trace_id = database.connection.execute("SELECT trace_id FROM traces").fetchone()[0]
@@ -57,8 +57,8 @@ def run_live_case(case: GoldenCase, config: AppConfig) -> DecisionResult:
         rationale_citations=stored.event.rationale_citations,
         alternatives_considered=stored.event.alternatives_considered,
         measurements={
-            "latency_ms": latency_ms,
-            "tokens": result.statistics.total_input_tokens + result.statistics.total_output_tokens,
+            "latency_ms": (perf_counter() - started_at) * 1_000,
+            "tokens": run_result.statistics.total_input_tokens + run_result.statistics.total_output_tokens,
         },
     )
 
@@ -77,7 +77,7 @@ def run_smoke(cases: tuple[GoldenCase, ...], *, config: AppConfig) -> dict[str, 
     errors = 0
     for case in cases:
         try:
-            result = run_live_case(case, config)
+            result = run_live_case(case, config=config)
             checks = evaluate_deterministic(result, schema)
             measurements.append(result.measurements)
             error = None
@@ -99,8 +99,13 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("refusing live evaluation; set LIVE_EVAL_ENABLED=1")
     config = load_config(arguments.config)
     validate_required_env_vars(config)
-    print(canonical_json(run_smoke(load_smoke_cases(Path.cwd()), config=config)))
-    return 0
+    report = run_smoke(load_smoke_cases(Path.cwd()), config=config)
+    print(canonical_json(report))
+    return int(any(
+        item["error"] is not None
+        or any(not check["passed"] for check in item["checks"])
+        for item in report["cases"]
+    ))
 
 if __name__ == "__main__":
     raise SystemExit(main())

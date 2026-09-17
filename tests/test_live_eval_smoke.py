@@ -30,7 +30,7 @@ def test_profile_is_fixed_and_covers_each_required_category() -> None:
 
 def test_report_is_canonical_and_marks_cost_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     cases = smoke.load_smoke_cases(Path.cwd())
-    monkeypatch.setattr(smoke, "run_live_case", lambda case, config: smoke.DecisionResult(
+    monkeypatch.setattr(smoke, "run_live_case", lambda case, *, config: smoke.DecisionResult(
         decision={"urgency": "LOW", "action": "Do nothing"}, evidence=(),
         rationale_citations=(), alternatives_considered=(),
         measurements={"latency_ms": 12.0, "tokens": 7},
@@ -41,3 +41,39 @@ def test_report_is_canonical_and_marks_cost_unavailable(monkeypatch: pytest.Monk
     assert [item["case_id"] for item in report["cases"]] == [case.case_id for case in cases]
     assert report["metrics"]["total_cost_usd"] is None
     assert json.dumps(report, sort_keys=True, separators=(",", ":")) == smoke.canonical_json(report)
+
+
+def test_smoke_continues_after_one_case_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    cases = smoke.load_smoke_cases(Path.cwd())
+    calls: list[str] = []
+
+    def fake_live_case(case: smoke.GoldenCase, *, config: object) -> smoke.DecisionResult:
+        calls.append(case.case_id)
+        if case.case_id == "ambiguous-supply-001":
+            raise RuntimeError("provider unavailable")
+        return smoke.DecisionResult(
+            decision={"urgency": "LOW", "action": "Do nothing"}, evidence=(),
+            rationale_citations=(), alternatives_considered=(),
+        )
+
+    monkeypatch.setattr(smoke, "run_live_case", fake_live_case)
+    report = smoke.run_smoke(cases, config=object())
+
+    assert calls == [case.case_id for case in cases]
+    assert report["cases"][1]["error"] == {"type": "RuntimeError"}
+
+
+def test_main_returns_one_when_a_reported_case_is_not_clean(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("LIVE_EVAL_ENABLED", "1")
+    monkeypatch.setattr(smoke, "load_config", lambda _: object())
+    monkeypatch.setattr(smoke, "validate_required_env_vars", lambda _: None)
+    monkeypatch.setattr(smoke, "load_smoke_cases", lambda _: ())
+    monkeypatch.setattr(smoke, "run_smoke", lambda cases, config: {
+        "cases": [{"case_id": "x", "checks": [], "error": {"type": "RuntimeError"}}],
+        "metrics": {"total_cost_usd": None, "cost_per_decision": None},
+    })
+
+    assert smoke.main([]) == 1
+    assert json.loads(capsys.readouterr().out)["cases"][0]["case_id"] == "x"
