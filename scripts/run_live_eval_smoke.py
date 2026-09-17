@@ -103,9 +103,13 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     if os.environ.get("LIVE_EVAL_ENABLED") != "1":
         parser.error("refusing live evaluation; set LIVE_EVAL_ENABLED=1")
-    config = load_config(arguments.config)
-    validate_required_env_vars(config)
-    report = run_smoke(load_smoke_cases(PROJECT_ROOT), config=config)
+    try:
+        config = load_config(arguments.config)
+        validate_required_env_vars(config)
+        cases = load_smoke_cases(PROJECT_ROOT)
+    except Exception as exc:
+        parser.error(f"live evaluation setup failed: {type(exc).__name__}: {exc}")
+    report = run_smoke(cases, config=config)
     print(canonical_json(report))
     return int(any(
         item["error"] is not None

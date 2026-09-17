@@ -7,6 +7,7 @@ import sys
 import pytest
 
 from scripts import run_live_eval_smoke as smoke
+from src.utils.exceptions import ConfigurationError
 
 
 def test_live_smoke_refuses_before_loading_config(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -66,6 +67,39 @@ def test_enabled_main_resolves_config_and_cases_from_project_root(
     capsys.readouterr()
     assert config_paths == [smoke.PROJECT_ROOT / "config/config.yaml"]
     assert case_roots == [smoke.PROJECT_ROOT]
+
+
+def test_setup_configuration_failure_is_a_clean_cli_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("LIVE_EVAL_ENABLED", "1")
+    monkeypatch.setattr(smoke, "load_config", lambda _: (_ for _ in ()).throw(
+        ConfigurationError("configuration is invalid")
+    ))
+
+    with pytest.raises(SystemExit) as raised:
+        smoke.main([])
+
+    assert raised.value.code == 2
+    stderr = capsys.readouterr().err
+    assert "live evaluation setup failed: ConfigurationError: configuration is invalid" in stderr
+    assert "Traceback" not in stderr
+
+
+def test_main_returns_one_for_a_failed_deterministic_check(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("LIVE_EVAL_ENABLED", "1")
+    monkeypatch.setattr(smoke, "load_config", lambda _: object())
+    monkeypatch.setattr(smoke, "validate_required_env_vars", lambda _: None)
+    monkeypatch.setattr(smoke, "load_smoke_cases", lambda _: ())
+    monkeypatch.setattr(smoke, "run_smoke", lambda cases, config: {
+        "cases": [{"case_id": "x", "checks": [{"passed": False}], "error": None}],
+        "metrics": {"total_cost_usd": None, "cost_per_decision": None},
+    })
+
+    assert smoke.main([]) == 1
+    capsys.readouterr()
 
 
 def test_live_smoke_script_is_not_a_manifest_target() -> None:

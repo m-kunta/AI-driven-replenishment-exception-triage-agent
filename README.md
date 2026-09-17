@@ -463,8 +463,9 @@ credential:
 
 ```bash
 # Uses the configured AGENT_PROVIDER / AGENT_MODEL and its existing credential.
-# This invokes five real model calls, is not part of CI, and reports unavailable
-# billed cost as null because providers expose token counts but not billed cost.
+# This evaluates five cases (existing retry settings may produce additional
+# provider attempts), is not part of CI, and reports unavailable billed cost as
+# null because providers expose token counts but not billed cost.
 LIVE_EVAL_ENABLED=1 .venv/bin/python scripts/run_live_eval_smoke.py
 ```
 
