@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Data issue needs scheduled reconciliation"
-
+    alternatives_considered:
+      - action: "Defer reconciliation"
+        reason: "The data issue needs scheduled reconciliation"

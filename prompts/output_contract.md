@@ -12,6 +12,9 @@ Each element of the array must be a JSON object with exactly these fields:
     "recommended_action": "string — max 25 words, one concrete action the planner can take now",
     "financial_impact_statement": "string — max 20 words, dollar amounts if available",
     "planner_brief": "string — max 75 words, context paragraph for the planner",
+    "alternatives_considered": [
+      {"action": "string — rejected operational alternative", "reason": "string — case-specific factual reason it was rejected"}
+    ],
     "compounding_risks": ["use only: POTENTIAL_PHANTOM_INVENTORY, PROMO_COMMITMENT, COMPETITOR_EXPOSURE, VENDOR_RELIABILITY, PERISHABLE_URGENCY, DATA_INTEGRITY_RISK"],
     "missing_data_flags": ["list of field names that were UNKNOWN in input and affected your assessment"],
     "pattern_id": null,
@@ -53,6 +56,7 @@ Field constraints:
 - recommended_action: must not exceed 25 words
 - financial_impact_statement: must not exceed 20 words
 - planner_brief: must not exceed 75 words
+- alternatives_considered: provide at least one rejected operational alternative; every reason must reference facts from this exception rather than a generic priority-tier rule
 - compounding_risks: use only flags from the allowed list; empty array if none apply
 - missing_data_flags: list only fields that were UNKNOWN in your input
 - pattern_id: always null — the pattern analyzer populates this after your response

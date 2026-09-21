@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 5000"
     planner_brief: "Second out-of-stock case needs immediate action"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "The out-of-stock case needs immediate action"

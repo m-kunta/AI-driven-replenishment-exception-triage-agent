@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Failed replenishment order needs same-day review"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "The replenishment order failed and needs same-day review"

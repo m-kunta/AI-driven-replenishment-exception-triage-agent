@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Do nothing"
     financial_impact_statement: "Scripted impact estimate: 0"
     planner_brief: "Healthy inventory and long supply support monitoring"
-
+    alternatives_considered:
+      - action: "Escalate for immediate replenishment"
+        reason: "150 units on hand and 50 days of supply support continued monitoring"

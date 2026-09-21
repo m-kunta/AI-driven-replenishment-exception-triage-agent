@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Transmission failure threatens next delivery"
-
+    alternatives_considered:
+      - action: "Defer recovery"
+        reason: "The transmission failure threatens the next delivery"

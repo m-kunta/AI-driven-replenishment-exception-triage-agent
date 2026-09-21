@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 5000"
     planner_brief: "Order failure leaves no practical coverage"
-
+    alternatives_considered:
+      - action: "Defer order recovery"
+        reason: "The order failure leaves no practical coverage"

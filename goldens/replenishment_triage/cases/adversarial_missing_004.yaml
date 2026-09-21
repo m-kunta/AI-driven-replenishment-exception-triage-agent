@@ -26,4 +26,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Missing inbound detail heightens late-delivery risk"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "Missing inbound detail heightens late-delivery risk"

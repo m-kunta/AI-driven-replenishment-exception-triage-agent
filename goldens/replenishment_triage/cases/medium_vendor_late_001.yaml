@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Late vendor delivery has manageable coverage"
-
+    alternatives_considered:
+      - action: "Defer vendor review"
+        reason: "Coverage is manageable but the vendor delivery is late"

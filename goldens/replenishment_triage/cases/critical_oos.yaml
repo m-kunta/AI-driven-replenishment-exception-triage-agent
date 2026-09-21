@@ -23,3 +23,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 5000"
     planner_brief: "Zero inventory requires immediate action"
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "Zero inventory requires immediate action"

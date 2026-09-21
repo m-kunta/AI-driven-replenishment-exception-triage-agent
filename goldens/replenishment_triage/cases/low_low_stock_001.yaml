@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Do nothing"
     financial_impact_statement: "Scripted impact estimate: 0"
     planner_brief: "Ample coverage supports monitoring"
-
+    alternatives_considered:
+      - action: "Escalate replenishment"
+        reason: "Ample inventory coverage supports monitoring"

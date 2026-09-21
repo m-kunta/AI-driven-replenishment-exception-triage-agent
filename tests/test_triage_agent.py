@@ -86,6 +86,12 @@ def _make_triage_result(
         recommended_action="Test action",
         financial_impact_statement="Test financial impact",
         planner_brief="Test brief",
+        alternatives_considered=[
+            {
+                "action": "defer escalation",
+                "reason": "the replenishment window remains recoverable",
+            }
+        ],
         compounding_risks=compounding_risks or [],
         phantom_flag=phantom_flag,
     )
@@ -237,7 +243,10 @@ def test_run_emits_a_decision_with_cited_decision_owned_evidence():
     assert set(decisions[0].rationale_citations) <= {item.evidence_id for item in evidence}
     assert decisions[0].confidence == 0.9
     assert decisions[0].alternatives_considered == (
-        {"action": "defer", "reason": "same-day resolution window is required"},
+        {
+            "action": "defer escalation",
+            "reason": "the replenishment window remains recoverable",
+        },
     )
     assert {
         item.field_name for item in evidence if item.evidence_id == "inventory_position"

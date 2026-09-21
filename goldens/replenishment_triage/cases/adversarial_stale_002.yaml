@@ -26,4 +26,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Stale order state needs this-week confirmation"
-
+    alternatives_considered:
+      - action: "Defer confirmation"
+        reason: "The stale order state needs this-week confirmation"

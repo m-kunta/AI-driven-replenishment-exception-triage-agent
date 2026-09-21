@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Do nothing"
     financial_impact_statement: "Scripted impact estimate: 0"
     planner_brief: "Data discrepancy can be monitored"
-
+    alternatives_considered:
+      - action: "Escalate the data discrepancy"
+        reason: "The discrepancy can be monitored while inventory remains covered"

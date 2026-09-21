@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Vendor delay remains recoverable this week"
-
+    alternatives_considered:
+      - action: "Defer vendor review"
+        reason: "The vendor delay remains recoverable only within this week"

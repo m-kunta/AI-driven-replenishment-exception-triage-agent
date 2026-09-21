@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Late delivery still has week-level coverage"
-
+    alternatives_considered:
+      - action: "Defer vendor review"
+        reason: "Week-level coverage remains while the delivery is late"

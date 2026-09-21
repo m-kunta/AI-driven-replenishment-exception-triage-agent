@@ -164,7 +164,7 @@ class TriageAgent:
                     rationale=triage_result.planner_brief,
                     rationale_citations=citations,
                     confidence=_glassbox_confidence(triage_result.confidence),
-                    alternatives_considered=[_rejected_alternative(triage_result.priority)],
+                    alternatives_considered=triage_result.alternatives_considered,
                 )
 
         logger.info(
@@ -225,11 +225,3 @@ def _glassbox_confidence(confidence: EnrichmentConfidence) -> float:
         EnrichmentConfidence.MEDIUM: 0.6,
         EnrichmentConfidence.LOW: 0.3,
     }[confidence]
-
-
-def _rejected_alternative(priority: Priority) -> dict[str, str]:
-    if priority in {Priority.CRITICAL, Priority.HIGH}:
-        return {"action": "defer", "reason": "same-day resolution window is required"}
-    if priority is Priority.MEDIUM:
-        return {"action": "escalate_now", "reason": "this-week resolution is sufficient"}
-    return {"action": "escalate_now", "reason": "inventory and supply support monitoring"}

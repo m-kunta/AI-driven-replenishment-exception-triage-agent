@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+from collections import OrderedDict
 from time import perf_counter
 from pathlib import Path
 
@@ -50,6 +51,7 @@ def run_case(case: GoldenCase) -> DecisionResult:
                     "planner_brief": fixture.get(
                         "planner_brief", "Scripted planner rationale"
                     ),
+                    "alternatives_considered": fixture.get("alternatives_considered", []),
                 }
             ]
         )
@@ -72,14 +74,14 @@ def run_case(case: GoldenCase) -> DecisionResult:
         finally:
             gb.shutdown(timeout=1.0)
             database.close()
+        evidence_groups: OrderedDict[str, dict[str, object]] = OrderedDict()
+        for item in stored.evidence:
+            evidence_groups.setdefault(item.evidence_id, {})[item.field_name] = item.field_value
         return DecisionResult(
             decision=dict(stored.event.recommendation),
             evidence=tuple(
-                EvidenceRecord(
-                    evidence_id=item.evidence_id,
-                    fields={item.field_name: item.field_value},
-                )
-                for item in stored.evidence
+                EvidenceRecord(evidence_id=evidence_id, fields=fields)
+                for evidence_id, fields in evidence_groups.items()
             ),
             rationale_citations=stored.event.rationale_citations,
             alternatives_considered=stored.event.alternatives_considered,

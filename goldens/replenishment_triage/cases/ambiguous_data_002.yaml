@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Do nothing"
     financial_impact_statement: "Scripted impact estimate: 0"
     planner_brief: "Data conflict is buffered by inventory"
-
+    alternatives_considered:
+      - action: "Escalate the data conflict"
+        reason: "Inventory buffers the data conflict"

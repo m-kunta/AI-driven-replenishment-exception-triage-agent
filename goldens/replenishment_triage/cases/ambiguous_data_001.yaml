@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Data conflict affects a moderately exposed item"
-
+    alternatives_considered:
+      - action: "Defer reconciliation"
+        reason: "The data conflict affects a moderately exposed item"

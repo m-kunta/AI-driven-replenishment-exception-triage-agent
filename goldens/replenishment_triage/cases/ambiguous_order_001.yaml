@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Order failed but a short fallback window exists"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "The fallback window after the failed order is short"

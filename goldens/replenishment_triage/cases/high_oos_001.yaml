@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Single remaining unit requires urgent review"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "Only one unit remains"

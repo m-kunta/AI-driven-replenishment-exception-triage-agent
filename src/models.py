@@ -200,6 +200,10 @@ class TriageResult(BaseModel):
     recommended_action: str = Field(description="Specific action for the planner (max 25 words)")
     financial_impact_statement: str = Field(description="Financial impact in plain English (max 20 words)")
     planner_brief: str = Field(description="Full context brief for the planner (max 75 words)")
+    alternatives_considered: List[dict[str, str]] = Field(
+        default_factory=list,
+        description="Rejected operational alternatives with case-specific reasons",
+    )
     compounding_risks: List[str] = Field(default_factory=list, description="List of compounding risk flags")
     missing_data_flags: List[str] = Field(default_factory=list, description="Fields that were missing during triage")
     pattern_id: Optional[str] = Field(default=None, description="Pattern group ID if part of a systemic pattern")

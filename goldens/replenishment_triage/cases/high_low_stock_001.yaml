@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Near-term shelf-out at a high-volume store"
-
+    alternatives_considered:
+      - action: "Defer replenishment"
+        reason: "A near-term shelf-out risks a high-volume store"

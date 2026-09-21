@@ -26,4 +26,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Low inventory conflicts with supply estimate; verify today"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "Low inventory conflicts with the supply estimate"

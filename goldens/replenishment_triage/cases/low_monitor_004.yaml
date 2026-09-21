@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Do nothing"
     financial_impact_statement: "Scripted impact estimate: 0"
     planner_brief: "Non-urgent data issue can be monitored"
-
+    alternatives_considered:
+      - action: "Escalate the data issue"
+        reason: "80 units on hand, 28 days of supply, and zero expected lost sales allow reconciliation monitoring"

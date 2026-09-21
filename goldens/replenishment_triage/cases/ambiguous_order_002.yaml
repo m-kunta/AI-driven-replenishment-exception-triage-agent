@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Order failure has sufficient interim inventory"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "Interim inventory is sufficient but the order failure remains"

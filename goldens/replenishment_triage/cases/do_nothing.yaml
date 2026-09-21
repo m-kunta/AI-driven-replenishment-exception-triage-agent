@@ -24,3 +24,6 @@ metadata:
     recommended_action: "Do nothing"
     financial_impact_statement: "Scripted impact estimate: 0"
     planner_brief: "Inventory and supply support monitoring"
+    alternatives_considered:
+      - action: "Escalate for immediate replenishment"
+        reason: "45 days of supply and zero expected lost sales do not justify immediate replenishment"

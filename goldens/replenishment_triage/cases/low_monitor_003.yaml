@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Do nothing"
     financial_impact_statement: "Scripted impact estimate: 0"
     planner_brief: "Minor variance is covered by deep inventory"
-
+    alternatives_considered:
+      - action: "Escalate the forecast variance"
+        reason: "100 units on hand, 35 days of supply, and zero expected lost sales buffer the variance"

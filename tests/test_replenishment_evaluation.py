@@ -32,7 +32,15 @@ def test_replenishment_target_runs_real_agent_with_scripted_provider() -> None:
     )
 
     assert result.decision["urgency"] == "CRITICAL"
-    assert len(result.evidence) >= 3
+    assert {item.evidence_id for item in result.evidence} == {
+        "inventory_position",
+        "demand_supply",
+        "business_impact",
+    }
+    inventory_position = next(
+        item for item in result.evidence if item.evidence_id == "inventory_position"
+    )
+    assert inventory_position.fields == {"exception_type": "OOS", "units_on_hand": 0}
     assert set(result.rationale_citations) == {item.evidence_id for item in result.evidence}
 
 
@@ -47,8 +55,38 @@ def test_replenishment_target_evidences_a_low_do_nothing_decision() -> None:
     result = run_case(case)
 
     assert result.decision == {"urgency": "LOW", "action": "Do nothing"}
-    assert len(result.evidence) >= 3
-    assert len(result.alternatives_considered) >= 1
+    assert {item.evidence_id for item in result.evidence} == {
+        "inventory_position",
+        "demand_supply",
+        "business_impact",
+    }
+    assert result.alternatives_considered == (
+        {
+            "action": "Escalate for immediate replenishment",
+            "reason": "45 days of supply and zero expected lost sales do not justify immediate replenishment",
+        },
+    )
+
+
+def test_do_nothing_cases_have_distinct_case_specific_alternatives() -> None:
+    cases_directory = Path("goldens/replenishment_triage/cases")
+    cases = [
+        GoldenCase.model_validate(yaml.safe_load((cases_directory / filename).read_text()))
+        for filename in (
+            "do_nothing.yaml",
+            "low_monitor_002.yaml",
+            "low_monitor_003.yaml",
+            "low_monitor_004.yaml",
+        )
+    ]
+
+    alternatives = [
+        case.metadata["provider_response"]["alternatives_considered"]
+        for case in cases
+    ]
+
+    assert all(alternative for alternative in alternatives)
+    assert len({yaml.safe_dump(alternative) for alternative in alternatives}) == len(cases)
 
 
 def test_seed_manifest_passes_through_the_generic_runner() -> None:

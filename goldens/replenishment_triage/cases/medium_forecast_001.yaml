@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Demand variance needs this-week review"
-
+    alternatives_considered:
+      - action: "Defer review"
+        reason: "The demand variance needs this-week review"

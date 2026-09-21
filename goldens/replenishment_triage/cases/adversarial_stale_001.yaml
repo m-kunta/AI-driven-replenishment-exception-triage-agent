@@ -26,4 +26,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 1500"
     planner_brief: "Stale exception record and low supply need verification"
-
+    alternatives_considered:
+      - action: "Defer verification"
+        reason: "The exception record is stale while supply is low"

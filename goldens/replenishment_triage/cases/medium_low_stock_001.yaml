@@ -24,4 +24,6 @@ metadata:
     recommended_action: "Review now"
     financial_impact_statement: "Scripted impact estimate: 500"
     planner_brief: "Low stock can be resolved this week"
-
+    alternatives_considered:
+      - action: "Defer replenishment"
+        reason: "Low stock needs resolution within this week"
