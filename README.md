@@ -394,6 +394,26 @@ AI-driven-replenishment-exception-triage-agent/
 
 ## Sample Data Scenarios
 
+### Synthetic Glassbox telemetry
+
+For a bounded local prototype, run from the repository root with Glassbox
+installed in the agent environment:
+
+```shell
+.venv/bin/python scripts/run_prototype_telemetry.py \
+  --database /absolute/path/to/new-synthetic-telemetry.sqlite3 --scenarios 3
+```
+
+The command runs one to three sequential scenarios, each containing ten
+synthetic exceptions, with local scripted providers. It does not send network
+requests, dispatch alerts, or approve overrides. It refuses an existing database
+and uses a sibling lock file to prevent overlapping runs. Choose a new database
+path for each run. The traces use agent name `replenishment-triage-synthetic`
+and environment `dev`; they are test evidence, not operational telemetry.
+The default drift baseline requires 500 decisions, so this small run cannot
+establish a baseline or calibrate production thresholds. It does not replace
+a real planner usability session. This command is not a recurring scheduler.
+
 The generated data (`scripts/generate_sample_data.py`) includes intentional scenarios designed to test triage quality:
 
 | Scenario | What should happen |
